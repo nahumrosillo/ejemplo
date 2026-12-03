@@ -27,12 +27,25 @@ class NoticiasLaravel
      * Devuelve todas las noticias recibidas (cacheadas 10 minutos).
      *
      * Los errores y las listas vacías no se cachean: se lanza una excepción.
+     * En la caché solo se guardan valores primitivos (la fecha como texto ISO 8601),
+     * porque la caché no deserializa objetos de clases no permitidas.
      *
      * @return list<array{titulo: string, resumen: string, autor: string, fecha: ?Carbon, url: string}>
      *
      * @throws Throwable si la fuente falla o devuelve datos inválidos
      */
     public function todas(): array
+    {
+        return array_map(
+            fn (array $noticia) => ['fecha' => $noticia['fecha'] !== null ? Carbon::parse($noticia['fecha']) : null] + $noticia,
+            $this->cacheadas()
+        );
+    }
+
+    /**
+     * @return list<array{titulo: string, resumen: string, autor: string, fecha: ?string, url: string}>
+     */
+    private function cacheadas(): array
     {
         return Cache::remember(self::CLAVE_CACHE, self::SEGUNDOS_CACHE, function (): array {
             $articulos = Http::timeout(self::TIMEOUT)
@@ -77,7 +90,7 @@ class NoticiasLaravel
     }
 
     /**
-     * @return array{titulo: string, resumen: string, autor: string, fecha: ?Carbon, url: string}|null
+     * @return array{titulo: string, resumen: string, autor: string, fecha: ?string, url: string}|null
      */
     private function normalizar(mixed $articulo): ?array
     {
@@ -93,7 +106,7 @@ class NoticiasLaravel
         }
 
         try {
-            $fecha = isset($articulo['published_at']) ? Carbon::parse($articulo['published_at']) : null;
+            $fecha = isset($articulo['published_at']) ? Carbon::parse($articulo['published_at'])->toIso8601String() : null;
         } catch (Throwable) {
             $fecha = null;
         }

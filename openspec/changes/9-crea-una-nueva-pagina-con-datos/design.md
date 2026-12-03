@@ -23,6 +23,7 @@ Fuente elegida: API pública de dev.to, `GET https://dev.to/api/articles?tag=lar
    - *Alternativas*: RSS de Laravel News (requiere parsear XML y tiene menos campos estructurados); Hacker News vía Algolia (sin resumen y con resultados poco centrados en Laravel); catálogo fijo (descartado en la Puerta 1).
 2. **Servicio `App\Services\NoticiasLaravel`** con:
    - `todas(): array` — `Cache::remember('noticias-laravel', 600, ...)` sobre la llamada `Http::timeout(5)->acceptJson()->get(...)`. Normaliza cada artículo a `['titulo', 'resumen', 'autor', 'fecha' (Carbon), 'url']` y descarta los que no tengan título o URL.
+   - En caché solo se guardan valores primitivos (la fecha como texto ISO 8601) y `todas()` la convierte a `Carbon` tras leerla: Laravel 13 no deserializa objetos de clases no permitidas en `cache.serializable_classes`, y una fecha `Carbon` cacheada llegaba como objeto incompleto.
    - `aleatorias(int $cantidad = 5): array` — `Arr::random($todas, min($cantidad, count($todas)))`, que devuelve elementos distintos, seguido de `shuffle`.
    - Errores: si la respuesta no es exitosa, lanza una excepción de conexión o el JSON no es una lista, se registra un `Log::warning` y se lanza la excepción fuera del `remember` para que **no** se cachee; `aleatorias()` la captura y devuelve `[]`. Una lista vacía devuelta por la API tampoco se cachea.
 3. **Ruta con closure** `Route::get('/ejemplo', ...)->name('ejemplo')` que resuelve el servicio por inyección y pasa `noticias` a la vista `ejemplo`.
@@ -36,4 +37,5 @@ Fuente elegida: API pública de dev.to, `GET https://dev.to/api/articles?tag=lar
 - [La API de dev.to cambia, limita peticiones o cae] → Caché de 10 min reduce peticiones; el estado de error mantiene la página operativa.
 - [Contenido de terceros en la página] → Solo texto plano escapado por Blade; no se renderiza HTML del artículo.
 - [Primera visita lenta si la API tarda] → Timeout de 5 s acota la espera.
+- [Objetos en caché que no se deserializan] → Solo primitivos en caché; test de regresión con una store que serializa.
 - [Test de aleatoriedad intermitente] → Variación comprobada sobre 20 llamadas con 10 artículos; probabilidad de falso fallo despreciable.

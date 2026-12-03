@@ -75,6 +75,22 @@ class NoticiasLaravelTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_las_noticias_cacheadas_se_leen_bien_con_una_cache_que_serializa(): void
+    {
+        config([
+            'cache.default' => 'serializada',
+            'cache.stores.serializada' => ['driver' => 'array', 'serialize' => true],
+            'cache.serializable_classes' => false,
+        ]);
+        Http::fake(['dev.to/*' => Http::response(self::articulos(1))]);
+
+        $this->servicio()->todas();
+        $noticias = $this->servicio()->todas();
+
+        Http::assertSentCount(1);
+        $this->assertSame('02/12/2026', $noticias[0]['fecha']->format('d/m/Y'));
+    }
+
     public function test_no_cachea_los_errores_y_vuelve_a_consultar_tras_un_fallo(): void
     {
         Http::fakeSequence('dev.to/*')
