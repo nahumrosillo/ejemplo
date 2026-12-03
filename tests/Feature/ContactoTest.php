@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class ContactoTest extends TestCase
@@ -32,6 +34,12 @@ class ContactoTest extends TestCase
 
     public function test_enviar_el_formulario_redirige_a_la_pagina_de_contacto(): void
     {
+        Mail::fake();
+        $consultas = 0;
+        DB::listen(function () use (&$consultas) {
+            $consultas++;
+        });
+
         $response = $this->post('/contacto', [
             'nombre' => 'Ada',
             'descripcion' => 'Hola, quería información.',
@@ -39,6 +47,8 @@ class ContactoTest extends TestCase
 
         $response->assertRedirect('/contacto');
         $response->assertSessionHasNoErrors();
+        Mail::assertNothingOutgoing();
+        $this->assertSame(0, $consultas, 'El envío no debe acceder a la base de datos.');
     }
 
     public function test_enviar_el_formulario_vacio_tambien_redirige_sin_errores(): void
