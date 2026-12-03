@@ -1,32 +1,28 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+# Contexto del proyecto: restricciones que un agente no puede deducir leyendo el código.
+context: |
+  Escribe todos los artefactos (proposal, specs, design, tasks) en español.
+  Cada change corresponde a un GitHub Issue con la etiqueta `tarea` y se llama
+  `<número>-<slug>`, igual que su rama Git Flow `tarea/<número>-<slug>`.
+  El flujo tiene dos puertas de revisión humana: antes de generar tasks.md
+  (Puerta 1) y antes de archivar (Puerta 2). Ver .claude/skills/siguiente-tarea/SKILL.md.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - Enlaza el issue de origen (`#<número>`) y resume su descripción.
+    - Indica siempre qué queda fuera de alcance.
+  specs:
+    - Cada criterio de aceptación del issue debe quedar cubierto por al menos un requisito con escenario.
+  tasks:
+    - Tareas pequeñas y verificables; incluye las tareas de tests (`php artisan test`).
+    - Termina con una tarea de comprobación de los criterios de aceptación del issue.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Trabaja solo en la rama `tarea/<número>-<slug>`; commits en español con `Refs #<número>`.
+      - Si cambia el alcance o el diseño, para y actualiza los artefactos antes de seguir.
+  archive:
+    guidance:
+      - Archiva solo con la Puerta 2 aprobada por el usuario; después abre el PR contra `develop`.
