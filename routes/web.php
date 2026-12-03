@@ -10,3 +10,9 @@ Route::get('/', function () {
 Route::get('/ejemplo', function (NoticiasLaravel $noticias) {
     return view('ejemplo', ['noticias' => $noticias->aleatorias()]);
 })->name('ejemplo');
+
+Route::view('/contacto', 'contacto')->name('contacto');
+
+Route::post('/contacto', function () {
+    return redirect()->route('contacto');
+})->name('contacto.enviar');
