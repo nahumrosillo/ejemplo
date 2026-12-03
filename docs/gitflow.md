@@ -139,7 +139,10 @@ misma tarea, lo hacen por turnos: el primero hace `push`, el siguiente hace `pul
 ### 3.4 Al terminar
 
 1. Comprobar todos los criterios de aceptación del issue y que los tests pasan
-   (`php artisan test`).
+   (`php artisan test`). Con el flujo OpenSpec (ver `.claude/skills/siguiente-tarea/SKILL.md`,
+   sección 4) esto ocurre **después** de la Puerta 2 de revisión humana y de archivar el
+   change (`openspec/changes/<número>-<slug>` → `openspec/changes/archive/`), que se
+   commitea en la propia rama `tarea/…` antes de abrir el PR.
 2. Abrir (o actualizar) el PR **contra `develop`**:
 
    ```bash

@@ -10,6 +10,18 @@ Las tareas de este proyecto se escriben como **GitHub Issues** con la etiqueta `
 - Trabajar en una rama `tarea/<número>-<slug>` creada desde `develop` (`git flow feature start <número>-<slug>`) y abrir un PR **contra `develop`** que incluya `Closes #<número>`.
 - Considerar la tarea terminada solo cuando se cumplan todos sus criterios de aceptación.
 
+## Flujo OpenSpec (obligatorio en cada tarea)
+
+Cada tarea se desarrolla como un change de OpenSpec `openspec/changes/<número>-<slug>` dentro de su rama `tarea/<número>-<slug>`. La skill `siguiente-tarea` (sección 4) orquesta el flujo completo y retoma la fase en la que se quedó:
+
+1. **Propuesta**: `proposal` → `specs` → `design` (sin código, sin `tasks.md`).
+2. **Puerta 1 — revisión humana**: el usuario aprueba la propuesta, pide cambios o pausa. Sin aprobación explícita no se generan tareas.
+3. **Implementación**: `tasks.md` → `openspec-apply-change` → tests + `openspec-verify-change`.
+4. **Puerta 2 — revisión humana**: el usuario aprueba la implementación, pide cambios o pausa. Sin aprobación explícita no se archiva.
+5. **Cierre**: `openspec-archive-change` y PR contra `develop` con `Closes #<número>`.
+
+Ningún agente puede aprobar una puerta por su cuenta.
+
 ## Flujo de ramas (Git Flow de Atlassian)
 
 **Obligatorio para cualquier agente, sea cual sea su rol:** antes de modificar archivos, lee y sigue [`docs/gitflow.md`](docs/gitflow.md) (sección 3, «Protocolo obligatorio»). Resumen:
