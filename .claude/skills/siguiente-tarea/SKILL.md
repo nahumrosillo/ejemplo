@@ -1,6 +1,6 @@
 ---
 name: siguiente-tarea
-description: Obtiene la siguiente tarea a desarrollar de los GitHub Issues del proyecto (solo los que tienen las etiquetas `tarea` y `lista-para-desarrollar`; si no hay ninguno, no desarrolla nada), priorizando las que ya están en progreso y después por prioridad Alta > Media > Baja, la marca como `en-progreso`, prepara la rama Git Flow `feature/<número>-<slug>` (desde `develop`) y deja al agente listo para implementarla. Úsala cuando pidan "empezar/continuar con la siguiente tarea", "qué tarea toca", "coge la tarea más prioritaria" o similar.
+description: Obtiene la siguiente tarea a desarrollar de los GitHub Issues del proyecto (solo los que tienen las etiquetas `tarea` y `lista-para-desarrollar`; si no hay ninguno, no desarrolla nada), priorizando las que ya están en progreso y después por prioridad Alta > Media > Baja, la marca como `en-progreso`, prepara la rama Git Flow `tarea/<número>-<slug>` (desde `develop`) y deja al agente listo para implementarla. Úsala cuando pidan "empezar/continuar con la siguiente tarea", "qué tarea toca", "coge la tarea más prioritaria" o similar.
 ---
 
 # Siguiente tarea
@@ -46,24 +46,26 @@ Extrae: **Descripción**, **Criterios de aceptación** (checklist), **Notas téc
 
 ## 3. Marcarla y preparar la rama (Git Flow)
 
+Sigue el protocolo de [`docs/gitflow.md`](../../../docs/gitflow.md) (sección 3). Si `git config --get gitflow.prefix.feature` no devuelve `tarea/`, ejecuta antes `scripts/gitflow-init.sh`.
+
 El proyecto usa **Git Flow** (configuración en `git config --get-regexp ^gitflow`):
 
 | Rama | Uso |
 |------|-----|
 | `main` | Producción. Solo recibe merges de `release/*` y `hotfix/*`. **Nunca** se trabaja ni se abren PRs de tareas contra ella. |
 | `develop` | Integración. Base de todas las tareas y destino de sus PRs. |
-| `feature/<número>-<slug>` | Una rama por tarea. |
+| `tarea/<número>-<slug>` | Una rama por tarea. |
 
 Pasos:
 
 - Si hay cambios sin commitear en el árbol de trabajo, para y pregunta al usuario antes de cambiar de rama.
 - Si estaba `pendiente`: `gh issue edit <número> --add-label en-progreso`
-- Genera el slug a partir del título sin el prefijo `[Tarea] `: minúsculas, sin tildes, palabras unidas por `-`, máx. ~5 palabras. Ej.: `[Tarea] Setup inicial del proyecto` → `setup-inicial-del-proyecto`.
-- Rama `feature/<número>-<slug>`:
-  - Busca si ya existe una rama para la tarea (local o en `origin`), también con el formato antiguo `tarea/<número>-*`:
+- Genera el slug a partir del título sin el prefijo `[Tarea] `: minúsculas, sin tildes, palabras unidas por `-`, máx. ~6 palabras. Ej.: `[Tarea] Setup inicial del proyecto` → `setup-inicial-del-proyecto`.
+- Rama `tarea/<número>-<slug>`:
+  - Busca si ya existe una rama para la tarea (local o en `origin`), también con el formato antiguo `feature/<número>-*`:
     ```bash
     git fetch origin
-    git branch -a --list "*feature/<número>-*" "*tarea/<número>-*"
+    git branch -a --list "*tarea/<número>-*" "*feature/<número>-*"
     ```
     Si existe, haz checkout de ella — es una tarea que se está retomando (no la renombres).
   - Si no, actualiza `develop` y crea la feature con git-flow:
@@ -72,8 +74,8 @@ Pasos:
     git pull --ff-only origin develop
     git flow feature start <número>-<slug>
     ```
-    (Si `git flow` no está disponible: `git switch -c feature/<número>-<slug> develop`.)
-  - Publica la rama al hacer el primer push: `git push -u origin feature/<número>-<slug>`.
+    (Si `git flow` no está disponible: `git switch -c tarea/<número>-<slug> develop`.)
+  - Publica la rama al hacer el primer push: `git push -u origin tarea/<número>-<slug>`.
 
 ## 4. Presentar el resumen y empezar
 
@@ -81,7 +83,7 @@ Muestra al usuario un resumen breve:
 
 ```
 Tarea #<número> — <título>   [<prioridad>, <nueva|retomada>]
-Rama: feature/<número>-<slug>  (base: develop)
+Rama: tarea/<número>-<slug>  (base: develop)
 Criterios de aceptación:
 - [ ] ...
 ```
@@ -90,6 +92,6 @@ Después empieza a desarrollarla siguiendo `CLAUDE.md`:
 - Usa los criterios de aceptación como lista de comprobación; la tarea solo está terminada cuando se cumplen todos.
 - Al terminar, abre un PR **contra `develop`** cuyo cuerpo incluya `Closes #<número>`:
   ```bash
-  gh pr create --base develop --head feature/<número>-<slug> ...
+  gh pr create --base develop --head tarea/<número>-<slug> ...
   ```
 - **No** uses `git flow feature finish` (haría el merge en local saltándose el PR) ni abras el PR contra `main`.
