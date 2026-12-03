@@ -2,9 +2,9 @@
 
 ## 1. Servicio de noticias
 
-- [ ] 1.1 Crear `App\Services\NoticiasLaravel::todas()` que consulta `https://dev.to/api/articles?tag=laravel&per_page=30` con `Http::timeout(5)`, normaliza cada artículo (titulo, resumen, autor, fecha, url) y descarta los que no tengan título o URL; verificar con un unit test con `Http::fake()` que normaliza y descarta correctamente
-- [ ] 1.2 Cachear la respuesta 10 minutos con `Cache::remember` sin cachear errores ni listas vacías; verificar con unit tests que una segunda llamada no consulta la API (`Http::assertSentCount(1)`) y que tras un error se vuelve a consultar
-- [ ] 1.3 Implementar `aleatorias(int $cantidad = 5)` (sin repetidos, mezcla, `[]` y `Log::warning` si la fuente falla o devuelve JSON inválido); verificar con unit tests de unicidad, pertenencia, menos de 5 noticias, variación en 20 llamadas y error 500 → `[]`
+- [x] 1.1 Crear `App\Services\NoticiasLaravel::todas()` que consulta `https://dev.to/api/articles?tag=laravel&per_page=30` con `Http::timeout(5)`, normaliza cada artículo (titulo, resumen, autor, fecha, url) y descarta los que no tengan título o URL; verificar con un unit test con `Http::fake()` que normaliza y descarta correctamente
+- [x] 1.2 Cachear la respuesta 10 minutos con `Cache::remember` sin cachear errores ni listas vacías; verificar con unit tests que una segunda llamada no consulta la API (`Http::assertSentCount(1)`) y que tras un error se vuelve a consultar
+- [x] 1.3 Implementar `aleatorias(int $cantidad = 5)` (sin repetidos, mezcla, `[]` y `Log::warning` si la fuente falla o devuelve JSON inválido); verificar con unit tests de unicidad, pertenencia, menos de 5 noticias, variación en 20 llamadas y error 500 → `[]`
 
 ## 2. Página /ejemplo
 
